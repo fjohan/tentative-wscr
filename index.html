@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocumentFilter · JavaScript playground</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="document-filter.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="experiment-log.js"></script>
+  <script defer src="log-storage.js"></script>
+  <script defer src="playground.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M17 4l3 3m-12 9 1-4L18 3a2.1 2.1 0 0 1 3 3l-9 9Z"/></symbol>
+    <symbol id="erase" viewBox="0 0 24 24"><path d="m7 20-5-5a1 1 0 0 1 0-1.5L13 2.5a1 1 0 0 1 1.5 0L21 9a1 1 0 0 1 0 1.5L11.5 20H7m0-11 8 8m-4 3h10"/></symbol>
+    <symbol id="log" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1" stroke-width="2.2"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14q0 1 2 1h8q2 0 2-1l1-14m-9 4v7m4-7v7"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="insertString" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="replace" viewBox="0 0 24 24"><path d="M3 8h18l-4-4M21 16H3l4 4"/></symbol>
+    <symbol id="remove" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="caretUpdate" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M12 3v18"/></symbol>
+    <symbol id="keyPressed" viewBox="0 0 24 24"><path d="M12 3v14m-6-6 6 6 6-6M5 21h14"/></symbol>
+    <symbol id="keyReleased" viewBox="0 0 24 24"><path d="M12 17V3m-6 6 6-6 6 6M5 21h14"/></symbol>
+    <symbol id="scrollChange" viewBox="0 0 24 24"><path d="M12 3v18m-5-5 5 5 5-5M7 8l5-5 5 5"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-2"/></symbol>
+    <symbol id="redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12h2"/></symbol>
+    <symbol id="mouseClicked" viewBox="0 0 24 24"><path d="m8 8 13 5-6 2-2 6ZM3 3l2 2m4-4v3M1 9h3m10-6-2 2M3 14l2-2"/></symbol>
+    <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="prevIcon" viewBox="0 0 24 24"><path d="M5 5v14M19 5v14L9 12Z"/></symbol>
+    <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M19 5v14M5 5v14l10-7Z"/></symbol>
+    <symbol id="openIcon" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z"/></symbol>
+    <symbol id="replayIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="M11 9v6l4-3Z" fill="currentColor"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="logo"><svg><use href="#code"/></svg></div>
+      <h1>DocumentFilter</h1>
+      <span class="subtitle">JavaScript playground</span>
+      <button id="help" aria-label="Event guide"><svg><use href="#book"/></svg><span>Event guide</span></button>
+      <button id="openLog"><svg><use href="#openIcon"/></svg>Open log</button>
+      <input id="openFile" type="file" accept=".json,application/json" hidden>
+      <button id="replay"><svg><use href="#replayIcon"/></svg>Replay log</button>
+      <button id="saveLog" class="primary"><svg><use href="#download"/></svg>Save log</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section>
+      <div class="bar heading">
+        <h2><svg><use href="#pen"/></svg>Text editor</h2>
+        <span id="logName"></span><span id="modified" hidden>Unsaved</span>
+        <label class="dialect">Typing dialect
+          <select id="dialect">
+            <option value="replace">JTextPane · replace</option>
+            <option value="insertString">insertString</option>
+          </select>
+        </label>
+        <button id="clearText"><svg><use href="#erase"/></svg>Clear text</button>
+      </div>
+      <div id="fileError" role="alert"></div>
+      <div class="editor">
+        <div class="gutter" aria-hidden="true"><div id="lines"></div></div>
+        <textarea id="editor" aria-label="Text editor" spellcheck="false" wrap="off" placeholder="Type or paste text here…"></textarea>
+      </div>
+      <div class="status"><span id="position"></span><span id="count"></span></div>
+    </section>
+    <section>
+      <div class="bar heading logHeading">
+        <h2><svg><use href="#log"/></svg>Event log</h2>
+        <span class="live">Live</span>
+        <label><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search events" placeholder="Search events…"></label>
+        <button id="viewJSON" aria-label="View JSON"><svg><use href="#code"/></svg><span>JSON</span></button>
+        <button id="copyLog" aria-label="Copy log"><svg><use href="#copy"/></svg><span>Copy log</span></button>
+        <button id="clearLog"><svg><use href="#trash"/></svg>Clear log</button>
+      </div>
+      <div class="filters">
+        <div id="methods" role="group" aria-label="Filter by event">
+          <button data-filter="all" aria-pressed="true">All events <span>0</span></button>
+          <button data-filter="insertString"><i></i>insertString <span>0</span></button>
+          <button data-filter="replace"><i></i>replace <span>0</span></button>
+          <button data-filter="remove"><i></i>remove <span>0</span></button>
+          <button data-filter="caretUpdate"><i></i>caretUpdate <span>0</span></button>
+          <button data-filter="undo"><i></i>undo <span>0</span></button>
+          <button data-filter="redo"><i></i>redo <span>0</span></button>
+          <button data-filter="keyPressed"><i></i>keyPressed <span>0</span></button>
+          <button data-filter="keyReleased"><i></i>keyReleased <span>0</span></button>
+          <button data-filter="scrollChange"><i></i>scrollChange <span>0</span></button>
+          <button data-filter="mouseClicked"><i></i>mouseClicked <span>0</span></button>
+        </div>
+      </div>
+      <div class="tableWrap" tabindex="0" role="region" aria-label="Logged changes">
+        <table>
+          <thead><tr>
+            <th>#</th><th aria-sort="descending"><button id="sort">Time <span>↓</span></button></th>
+            <th>Event</th><th>Offset</th><th>Length</th><th>Details</th>
+          </tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+        <p id="empty" hidden></p>
+      </div>
+    </section>
+  </main>
+  <dialog id="player" aria-labelledby="playerTitle">
+    <div class="bar heading">
+      <h2 id="playerTitle"><svg><use href="#replayIcon"/></svg>Log replay</h2>
+      <button id="load"><svg><use href="#openIcon"/></svg>Open JSON</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button id="exitPlayer" aria-label="Close replay"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="loadError" role="alert"></div>
+    <div class="status"><span id="source"></span><span id="eventNumber"></span></div>
+    <pre id="preview" aria-label="Replayed text" tabindex="0"></pre>
+    <div id="currentEvent"><span id="eventName"></span><span id="eventDetails"></span></div>
+    <div class="transport">
+      <div class="bar progress"><strong id="editNumber"></strong><span id="clock"></span></div>
+      <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Edit position">
+      <div class="bar playback">
+        <button id="begin">Start</button>
+        <button id="previous" title="Previous edit" aria-label="Previous edit"><svg><use href="#prevIcon"/></svg></button>
+        <button id="play" class="primary"><svg><use href="#playIcon"/></svg><span>Play</span></button>
+        <button id="next" title="Next edit" aria-label="Next edit"><svg><use href="#nextIcon"/></svg></button>
+        <button id="end">End</button>
+        <select id="speed" aria-label="Playback speed">
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1× real time</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+          <option value="fixed">1 s / event</option>
+        </select>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="jsonView" aria-labelledby="jsonTitle">
+    <div class="bar"><h2 id="jsonTitle">Log JSON</h2><button id="closeJSON" aria-label="Close JSON"><svg><use href="#close"/></svg></button></div>
+    <pre id="jsonText" tabindex="0"></pre>
+    <p>Save log and Copy log use this format. Save browser session keeps extra details such as modifier keys, repeat flags and the original edit methods.</p>
+    <div class="bar">
+      <button id="saveSession">Save browser session</button>
+      <button id="saveJSON" class="primary">Save log</button>
+    </div>
+  </dialog>
+  <dialog id="confirmOpen" aria-labelledby="confirmTitle">
+    <form method="dialog">
+      <h2 id="confirmTitle">Replace the current log?</h2>
+      <p>You have unsaved events. Opening <strong id="incomingName"></strong> will replace the text and event history in this tab.</p>
+      <div class="bar">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="open" class="primary">Open anyway</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="bar"><h2 id="guideTitle">Event guide</h2><button aria-label="Close guide" id="dismiss"><svg><use href="#close"/></svg></button></div>
+    <p>The example starts with five method calls. Clear the log to record only your own events.</p>
+    <strong>Typing dialect</strong>
+    <p>JTextPane uses <code>replace(offset, 0, text)</code> when you type or paste at the caret. Choose <code>insertString</code> to record those insertions separately. Switching affects future input only.</p>
+    <code>insertString(offset, text)</code><p>Calling this document method directly always records an insertString event.</p>
+    <code>replace(offset, length, text)</code><p>Typing over a selection records one replacement in either dialect. Length is the number of UTF-16 units selected.</p>
+    <code>remove(offset, length)</code><p>Use Backspace, Delete or Cut. The removed text stays visible in the log.</p>
+    <code>caretUpdate(dot, mark)</code><p>Move the caret or select text with the mouse or keyboard. Dot is the active end and mark is the anchor. They match when nothing is selected.</p>
+    <code>keyPressed / keyReleased</code><p>Press and release keys in the editor. Each row shows the key, physical code, modifiers and any repeats. Only events delivered to the editor are recorded.</p>
+    <code>scrollChange</code><p>Scroll the text editor to record the vertical and horizontal positions in pixels. Timed replay follows these positions. Stepping moves between edits and restores the scroll position at each edit.</p>
+    <code>undo / redo</code><p>Use your browser’s Undo and Redo commands in the editor. Each reported change records its effect, including any text restored or removed. A browser may group several keystrokes into one undo. Replay steps through each history change as one edit.</p>
+    <code>mouseClicked</code><p>Click or tap in the editor. X and Y are measured in CSS pixels from the top left of the text area, including its scroll offsets.</p>
+    <p>Offsets start at zero. For edits, length counts the UTF-16 units removed. For caret and key events, offset and length describe the selection. Quoted text uses JSON escapes such as <code>\n</code> for a line break.</p>
+    <strong>Save and continue</strong>
+    <p>Save log and Copy log use the experiment JSON format. The first array contains session metadata. The second contains events with nanosecond timestamps and elapsed seconds. Insertions appear as <code>&lt;replace&gt;</code> with length zero. Retained text after Clear log becomes an initial edit.</p>
+    <p>Open log reconstructs the text and lets you continue recording. Under JSON, Save browser session preserves the typing dialect, original method names and extra key details.</p>
+    <p>Earlier JSON exports also work when they contain the starting text or begin with an empty document. A resumed log keeps the original timestamps. Replay skips the time between sessions.</p>
+    <strong>Replay log</strong>
+    <p>Play the full log at its recorded pace or change the speed. The built-in example runs almost instantly, so its replay defaults to one second per event. Use the step buttons or slider to move by text edits, skipping keys and caret movements.</p>
+    <p>Open JSON loads an exported log into a separate preview. After you clear the log, the first new entry includes the starting text and selection for replay. Clear the text first if you want to exclude it from the next recording.</p>
+    <p>Try <code>doc.insertString(0, "Hi ")</code> in the browser console. Saved and copied logs include filtered rows. Save before reloading the page.</p>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
